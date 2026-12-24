@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h> // needed for rand
+#include <time.h>   // needed for time
 
 #define LOWBOUND 1
 #define HIGHBOUND 1000
@@ -12,8 +13,17 @@ int mode1() {
     printf("Guess one number from %d to %d: ", min, max);
     while (thinking) {
         int guess = 0;
+        int read = scanf(" %d", &guess);
+        if (read != 1) {
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {}
+            if (c == EOF) {
+                break;
+            }
+            printf("Please enter a number: ");
+            continue;
+        }
         tries++;
-        scanf(" %d", &guess);
         if (guess > val) {
             printf("The chosen number is less. Try again: ");
         } else if (guess < val) {
@@ -32,16 +42,27 @@ int mode2() {
 
     while (thinking) {
         char response;
-        tries++;
         val = min + (max - min)/2;
         printf("Your number is %d? (>, <, =): ", val);
-        scanf(" %c", &response);
+        if (scanf(" %c", &response) != 1) {
+            break;
+        }
+        if (response != '>' && response != '<' && response != '=') {
+            printf("Please answer >, < or =: ");
+            continue;
+        }
+        tries++;
         if (response == '>') {
             min = val + 1;
         } else if (response == '<') {
             max = val - 1;
         } else {
             printf("I guessed\n");
+            thinking = 0;
+            continue;
+        }
+        if (min > max) {
+            printf("You are contradicting yourself!\n");
             thinking = 0;
         }
     }
