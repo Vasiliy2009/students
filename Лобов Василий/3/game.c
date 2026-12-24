@@ -30,7 +30,10 @@ int compare(int* orig, int* candidate, int len,
 void generate(int* orig, int len) {
     int used[10] = {0};
 
-    for (int i = 0; i < len; i++) {
+    orig[0] = 1 + rand() % 9;
+    used[orig[0]] = 1;
+
+    for (int i = 1; i < len; i++) {
         int d;
         do {
             d = rand() % 10;
@@ -41,7 +44,13 @@ void generate(int* orig, int len) {
     }
 }
 
-int read_digits(int *candidate, int len) {
+enum input_status {
+    INPUT_ERROR = -1,
+    INPUT_INVALID = 0,
+    INPUT_VALID = 1
+};
+
+enum input_status read_digits(int *candidate, int len) {
     int count = 0;
     int valid = 1;
     int ch;
@@ -51,16 +60,32 @@ int read_digits(int *candidate, int len) {
             continue;
         }
 
-        if (count < len) {
-            if (isdigit((unsigned char)ch)) {
-                candidate[count++] = ch - '0';
+        if (isdigit((unsigned char)ch)) {
+            int digit = ch - '0';
+            int repeated = 0;
+
+            for (int i = 0; i < count; i++) {
+                if (candidate[i] == digit) {
+                    repeated = 1;
+                    break;
+                }
+            }
+
+            if (count < len && !repeated) {
+                candidate[count++] = digit;
             } else {
                 valid = 0;
             }
+        } else {
+            valid = 0;
         }
     }
 
-    return valid && (count == len);
+    if (ch == EOF && count < len) {
+        return INPUT_ERROR;
+    }
+
+    return valid && (count == len) ? INPUT_VALID : INPUT_INVALID;
 }
 
 int main()
@@ -70,9 +95,15 @@ int main()
     int len = 0;
     int orig[6] = {0};
     int l[1] = {0};
+    enum input_status input_status;
+
     printf("Input the lenght: ");
-    if(read_digits(l, 1) == 0) {
+    input_status = read_digits(l, 1);
+    if(input_status == INPUT_INVALID) {
         printf("Error input!\n");
+        return 1;
+    }
+    if (input_status == INPUT_ERROR) {
         return 1;
     }
 
@@ -96,7 +127,11 @@ int main()
 
         printf("Please guess number (length: %d): ", len);
 
-        if(read_digits(candidate, len) == 0) {
+        input_status = read_digits(candidate, len);
+        if (input_status == INPUT_ERROR) {
+            return 1;
+        }
+        if(input_status == INPUT_INVALID) {
             printf("Error input!\n");
             continue;
         }
