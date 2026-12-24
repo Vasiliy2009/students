@@ -8,7 +8,7 @@
 struct func {
     const char *name;
     double (*lib_func)(double);
-    double (*ref_func)(double, int, double);
+    double (*ref_func)(double, int, double, int *);
 };
 
 int mode1() {
@@ -19,7 +19,7 @@ int mode1() {
         { "log", log, logarifm }
     };
     size_t length = sizeof(functions) / sizeof((functions)[0]);
-    int choice, n; 
+    int choice, n, terms = 0; 
     double x, eps, libres, tres;
 
     printf("choose function(");
@@ -38,6 +38,10 @@ int mode1() {
 
     printf("Enter estimation: ");
     scanf(" %lf", &eps);
+    if (eps < 0.000001 || eps > 1.0) {
+        printf("Error: eps is out of range \n");
+        return -1;
+    }
 
     printf("Enter steps(1-1000): ");
     scanf(" %d", &n);
@@ -49,8 +53,13 @@ int mode1() {
     printf("output: \n");
     libres = functions[choice - 1].lib_func(x);
     printf("library: %f \n", libres);
-    tres = functions[choice - 1].ref_func(x, n, eps);
+    tres = functions[choice - 1].ref_func(x, n, eps, &terms);
+    if (isnan(tres)) {
+        printf("Error: calculation failed \n");
+        return -1;
+    }
     printf("tailor: %f \n", tres);
+    printf("terms: %d \n", terms);
     printf("difference: %lf \n", fabs(tres - libres));
 
     return 0;
@@ -64,7 +73,7 @@ int mode2() {
         { "log", log, logarifm }
     };
     size_t length = sizeof(functions) / sizeof((functions)[0]);
-    int choice, n; 
+    int choice, n, terms = 0; 
     double x, eps = 0.00000000001, libres, tres;
 
     printf("choose function(");
@@ -93,9 +102,13 @@ int mode2() {
     printf("library: %f \n", libres);
     printf("  N  |   value   |   diff   \n");
     printf("---------------------------\n");
-    for(int i = 0; i < n; i++) {
-        tres = functions[choice - 1].ref_func(x, i, eps);
-        printf("%4d | %9.6f | %10.8f \n", i, tres, fabs(tres - libres));
+    for(int i = 1; i <= n; i++) {
+        tres = functions[choice - 1].ref_func(x, i, eps, &terms);
+        if (isnan(tres)) {
+            printf("%4d |    error    | \n", i);
+        } else {
+            printf("%4d | %9.6f | %10.8f \n", i, tres, fabs(tres - libres));
+        }
     }
     return 0;
 }
