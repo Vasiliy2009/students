@@ -31,11 +31,18 @@ struct product catalog[PRODUCT_COUNT] = {
 
 int counts[PRODUCT_COUNT];
 
+#define MENU_ERROR -1
+#define MENU_EOF -2
+
 int get_menu_choice(int min_choice, int max_choice) {
     int first_char = getchar();
 
-    if (first_char == '\n' || first_char == EOF) {
-        return -1;
+    if (first_char == EOF) {
+        return MENU_EOF;
+    }
+
+    if (first_char == '\n') {
+        return MENU_ERROR;
     }
 
     int next_char = getchar();
@@ -43,7 +50,7 @@ int get_menu_choice(int min_choice, int max_choice) {
         while (next_char != '\n' && next_char != EOF) {
             next_char = getchar();
         }
-        return -1;
+        return MENU_ERROR;
     }
 
     int choice = first_char - '0';
@@ -51,7 +58,7 @@ int get_menu_choice(int min_choice, int max_choice) {
         return choice;
     }
 
-    return -1;
+    return MENU_ERROR;
 }
 
 int read_barcode(char barcode[5]) {
@@ -202,19 +209,20 @@ int main(void) {
 
         choice = get_menu_choice(1, 6);
 
-        if (choice == -1) {
+        if (choice == MENU_EOF) {
+            printf("Input ended. Exiting.\n");
+            break;
+        }
+
+        if (choice == MENU_ERROR) {
             printf("Error: Please enter a single digit from 1 to 6.\n");
             continue;
         }
 
         switch (choice) {
-            case 1: {
-                int new_pos = scan();
-                if (new_pos != -1) {
-                    position = new_pos;
-                }
+            case 1:
+                position = scan();
                 break;
-            }
             case 2:
                 print_item(position);
                 break;
