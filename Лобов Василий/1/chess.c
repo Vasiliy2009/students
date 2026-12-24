@@ -96,12 +96,15 @@ int main() {
         return 0;
     }
 
-    if (analyze(f, abs(end_letter-start_letter), abs(end_digit-start_digit))) {
+    int dx = abs(end_letter - start_letter);
+    int dy = abs(end_digit - start_digit);
+
+    if (analyze(f, dx, dy)) {
         printf("Move is allowed\n");
     } else {
         printf("Move is NOT allowed\n");
         for (enum Figure s = KING; s <= KNIGHT; s++) {
-            if (analyze(s, abs(end_letter-start_letter), abs(end_digit-start_digit))) {
+            if (analyze(s, dx, dy)) {
                 printf("This move is allowed for %s\n", figures[s-1]);
             }
         }
